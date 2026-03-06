@@ -7,93 +7,72 @@ const carList = document.getElementById("car-list");
 
 let cars = JSON.parse(localStorage.getItem("cars")) || [];
 
-function saveCarsToLocalStorage() {
+function saveCars() {
   localStorage.setItem("cars", JSON.stringify(cars));
 }
 
-function createElementWithText(tagName, text, className = "") {
+function createTextElement(tagName, text) {
   const element = document.createElement(tagName);
   element.textContent = text;
-
-  if (className) {
-    element.classList.add(className);
-  }
-
   return element;
-}
-
-function createInfoParagraph(label, value) {
-  return createElementWithText("p", `${label}: ${value}`);
-}
-
-function createButton(text, className, carId) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = text;
-  button.classList.add(className);
-  button.dataset.id = String(carId);
-
-  return button;
-}
-
-function createCarInfo(car) {
-  const carInfo = document.createElement("div");
-  carInfo.classList.add("car-info");
-
-  const carTitle = createElementWithText("h3", car.name);
-  const brandText = createInfoParagraph("Markė", car.brand);
-  const yearText = createInfoParagraph("Metai", car.year);
-  const priceText = createInfoParagraph("Kaina", `€${car.price}`);
-  const statusText = createInfoParagraph(
-    "Būsena",
-    car.isSold ? "Parduotas" : "Neparduotas"
-  );
-
-  carInfo.append(carTitle, brandText, yearText, priceText, statusText);
-
-  return carInfo;
-}
-
-function createCarActions(car) {
-  const carActions = document.createElement("div");
-  carActions.classList.add("car-actions");
-
-  const sellButton = createButton(
-    car.isSold ? "Atžymėti" : "Pažymėti kaip parduotą",
-    "sell-button",
-    car.id
-  );
-
-  const deleteButton = createButton("Ištrinti", "delete-button", car.id);
-
-  carActions.append(sellButton, deleteButton);
-
-  return carActions;
-}
-
-function createCarCard(car) {
-  const carCard = document.createElement("div");
-  carCard.classList.add("car-card");
-
-  if (car.isSold) {
-    carCard.classList.add("sold");
-  }
-
-  const carInfo = createCarInfo(car);
-  const carActions = createCarActions(car);
-
-  carCard.append(carInfo, carActions);
-
-  return carCard;
 }
 
 function renderCars() {
   carList.replaceChildren();
 
-  cars.forEach((car) => {
-    const carCard = createCarCard(car);
-    carList.append(carCard);
-  });
+  for (let i = 0; i < cars.length; i++) {
+    const car = cars[i];
+
+    const carContainer = document.createElement("div");
+    const title = createTextElement("h3", car.name);
+    const brand = createTextElement("p", `Markė: ${car.brand}`);
+    const year = createTextElement("p", `Metai: ${car.year}`);
+    const price = createTextElement("p", `Kaina: ${car.price}`);
+    const status = createTextElement(
+      "p",
+      `Būsena: ${car.isSold ? "Parduotas" : "Neparduotas"}`
+    );
+
+    if (car.isSold) {
+      title.style.textDecoration = "line-through";
+      brand.style.textDecoration = "line-through";
+      year.style.textDecoration = "line-through";
+      price.style.textDecoration = "line-through";
+      status.style.textDecoration = "line-through";
+      carContainer.style.backgroundColor = "lightgreen";
+    }
+
+    const sellButton = document.createElement("button");
+    sellButton.textContent = car.isSold
+      ? "Atžymėti kaip neparduotą"
+      : "Pažymėti kaip parduotą";
+    sellButton.dataset.id = car.id;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Ištrinti";
+    deleteButton.dataset.id = car.id;
+
+    sellButton.addEventListener("click", function () {
+      toggleSoldStatus(car.id);
+    });
+
+    deleteButton.addEventListener("click", function () {
+      deleteCar(car.id);
+    });
+
+    carContainer.append(
+      title,
+      brand,
+      year,
+      price,
+      status,
+      sellButton,
+      deleteButton,
+      document.createElement("hr")
+    );
+
+    carList.append(carContainer);
+  }
 }
 
 function addCar(event) {
@@ -103,25 +82,28 @@ function addCar(event) {
     id: Date.now(),
     name: carNameInput.value.trim(),
     brand: carBrandInput.value.trim(),
-    year: Number(carYearInput.value),
-    price: Number(carPriceInput.value),
+    year: carYearInput.value.trim(),
+    price: carPriceInput.value.trim(),
     isSold: false,
   };
 
   cars.push(newCar);
-  saveCarsToLocalStorage();
+  saveCars();
   renderCars();
   carForm.reset();
 }
 
 function deleteCar(carId) {
-  cars = cars.filter((car) => car.id !== carId);
-  saveCarsToLocalStorage();
+  cars = cars.filter(function (car) {
+    return car.id !== carId;
+  });
+
+  saveCars();
   renderCars();
 }
 
 function toggleSoldStatus(carId) {
-  cars = cars.map((car) => {
+  cars = cars.map(function (car) {
     if (car.id === carId) {
       return {
         ...car,
@@ -132,29 +114,10 @@ function toggleSoldStatus(carId) {
     return car;
   });
 
-  saveCarsToLocalStorage();
+  saveCars();
   renderCars();
 }
 
-function handleCarListClick(event) {
-  const clickedElement = event.target;
-
-  if (!(clickedElement instanceof HTMLButtonElement)) {
-    return;
-  }
-
-  const carId = Number(clickedElement.dataset.id);
-
-  if (clickedElement.classList.contains("delete-button")) {
-    deleteCar(carId);
-  }
-
-  if (clickedElement.classList.contains("sell-button")) {
-    toggleSoldStatus(carId);
-  }
-}
-
 carForm.addEventListener("submit", addCar);
-carList.addEventListener("click", handleCarListClick);
 
 renderCars();

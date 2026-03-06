@@ -3,33 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Car Inventory</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Automobilių inventorius</title>
   </head>
   <body>
-    <div class="container">
-      <h1>Automobilių inventoriaus valdymo sistema</h1>
+    <h1>Automobilių inventoriaus valdymo sistema</h1>
 
-      <form id="car-form" class="car-form">
-        <input
-          type="text"
-          id="car-name"
-          placeholder="Automobilio pavadinimas"
-          required
-        />
-        <input type="text" id="car-brand" placeholder="Markė" required />
-        <input
-          type="number"
-          id="car-year"
-          placeholder="Pagaminimo metai"
-          required
-        />
-        <input type="number" id="car-price" placeholder="Kaina" required />
-        <button type="submit">Pridėti automobilį</button>
-      </form>
+    <form id="car-form">
+      <label for="car-name">Automobilio pavadinimas:</label>
+      <input type="text" id="car-name" required />
+      <br /><br />
 
-      <div id="car-list" class="car-list"></div>
-    </div>
+      <label for="car-brand">Markė:</label>
+      <input type="text" id="car-brand" required />
+      <br /><br />
+
+      <label for="car-year">Pagaminimo metai:</label>
+      <input type="number" id="car-year" required />
+      <br /><br />
+
+      <label for="car-price">Kaina:</label>
+      <input type="text" id="car-price" required />
+      <br /><br />
+
+      <button type="submit">Pridėti automobilį</button>
+    </form>
+
+    <hr />
+
+    <h2>Automobilių sąrašas</h2>
+    <div id="car-list"></div>
 
     <script src="script.js"></script>
   </body>
